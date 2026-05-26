@@ -2,7 +2,6 @@ import { getToken } from "next-auth/jwt";
 import { headers, cookies } from "next/headers";
 import { User, ShoppingBag, Heart, LogOut, ChevronRight, Settings } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export default async function UserPage() {
   const token = await getToken({

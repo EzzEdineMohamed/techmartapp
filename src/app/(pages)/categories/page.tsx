@@ -20,7 +20,7 @@ export default async function CategoriesPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         {categories.map((category) => (
           <CategoryCard key={category._id} category={category} />
         ))}

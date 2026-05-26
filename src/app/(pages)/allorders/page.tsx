@@ -5,36 +5,35 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
 
-interface Order {
+type CartItem = {
   _id: string;
+  product: {
+    title: string;
+    imageCover: string;
+  };
+  price: number;
+  count: number;
+};
+
+type Order = {
+  _id: string;
+  totalOrderPrice: number;
   isPaid: boolean;
   isDelivered: boolean;
-  createdAt: string;
   paymentMethodType: string;
-  totalOrderPrice: number;
-  cartItems: {
-    _id: string;
-    count: number;
-    price: number;
-    product: {
-      title: string;
-      imageCover: string;
-    };
-  }[];
-}
+  createdAt: string;
+  cartItems: CartItem[];
+};
 
 export default async function AllOrdersPage() {
-const h = await headers();
-const c = await cookies();
-
-const token = await getToken({
-  req: {
-    headers: Object.fromEntries(h.entries()),
-    cookies: Object.fromEntries(
-      c.getAll().map((cookie) => [cookie.name, cookie.value])
-    ),
-  } as any,
-});
+  const token = await getToken({
+    req: {
+      headers: Object.fromEntries((await headers()).entries()),
+      cookies: Object.fromEntries(
+        (await cookies()).getAll().map((c) => [c.name, c.value])
+      ),
+    } as any,
+  });
 
   const userId = token?.userId;
 
@@ -46,13 +45,10 @@ const token = await getToken({
     );
   }
 
-  const res = await fetch(
+  const orders: Order[] = await fetch(
     `https://ecommerce.routemisr.com/api/v1/orders/user/${userId}`,
     { cache: "no-store" }
-  );
-
-  // 👇 هنا التصليح الحقيقي
-  const orders: Order[] = await res.json();
+  ).then((res) => res.json());
 
   if (!Array.isArray(orders) || orders.length === 0) {
     return (
@@ -73,7 +69,6 @@ const token = await getToken({
 
   return (
     <div className="w-[90%] max-w-3xl mx-auto py-10 min-h-screen">
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-semibold">My Orders</h1>
         <p className="text-muted-foreground mt-1">
@@ -81,7 +76,6 @@ const token = await getToken({
         </p>
       </div>
 
-      {/* Orders */}
       <div className="flex flex-col gap-5">
         {orders.map((order) => (
           <div key={order._id} className="border rounded-xl bg-white overflow-hidden">
@@ -93,6 +87,16 @@ const token = await getToken({
                 <p className="text-sm font-medium">
                   #{order._id.slice(-8).toUpperCase()}
                 </p>
+                {/* ← تاريخ الأوردر هنا */}
+                <p className="text-xs text-muted-foreground mt-1">
+                  {new Date(order.createdAt).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
               </div>
 
               <div className="flex flex-col items-end gap-1.5">
@@ -103,7 +107,6 @@ const token = await getToken({
                 }`}>
                   {order.isPaid ? "Paid" : "Pending"}
                 </span>
-
                 <span className={`text-xs px-3 py-1 rounded-full ${
                   order.isDelivered
                     ? "bg-green-50 text-green-600"
@@ -120,40 +123,26 @@ const token = await getToken({
                 <div key={item._id} className="flex gap-3 items-center">
                   <img
                     src={item.product.imageCover}
+                    alt={item.product.title}
                     className="w-14 h-14 object-contain rounded-lg bg-gray-50"
                   />
-
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium line-clamp-1">
                       {item.product.title}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      x{item.count}
-                    </p>
+                    <p className="text-xs text-muted-foreground">x{item.count}</p>
                   </div>
-
-                  <p className="text-sm font-medium">
-                    {formatPrice(item.price)}
-                  </p>
+                  <p className="text-sm font-medium">{formatPrice(item.price)}</p>
                 </div>
               ))}
             </div>
 
             {/* Footer */}
             <div className="border-t p-4 flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                <p className="text-xs text-muted-foreground">
-                  {new Date(order.createdAt).toLocaleDateString("en-GB")}
-                </p>
-
-                <span className="text-xs border rounded-full px-2 py-0.5 capitalize">
-                  {order.paymentMethodType}
-                </span>
-              </div>
-
-              <p className="font-semibold">
-                {formatPrice(order.totalOrderPrice)}
-              </p>
+              <span className="text-xs border rounded-full px-2 py-0.5 capitalize">
+                {order.paymentMethodType}
+              </span>
+              <p className="font-semibold">{formatPrice(order.totalOrderPrice)}</p>
             </div>
 
           </div>

@@ -3,16 +3,17 @@ import { Category } from "@/interfaces";
 import { Product } from "@/interfaces";
 import Link from "next/link";
 
-
 async function getCategoryDetails(categoryId: string): Promise<Category> {
   const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v1/categories/${categoryId}`
+    `https://ecommerce.routemisr.com/api/v1/categories/${categoryId}`,
   ).then((res) => res.json());
   return res.data;
 }
 
 async function getCategoryProducts(categoryId: string): Promise<Product[]> {
-  const res = await fetch(`https://ecommerce.routemisr.com/api/v1/products?category=${categoryId}`).then((res) => res.json());  
+  const res = await fetch(
+    `https://ecommerce.routemisr.com/api/v1/products?category=${categoryId}`,
+  ).then((res) => res.json());
   return res.data;
 }
 
@@ -21,18 +22,23 @@ type CategoryPageProps = {
 };
 
 export default async function CategoryPage(props: CategoryPageProps) {
-
   const categoryId = (await props.params).categoryId;
-  const [category, products] = await Promise.all([getCategoryDetails(categoryId),getCategoryProducts(categoryId)]);
+  const [category, products] = await Promise.all([
+    getCategoryDetails(categoryId),
+    getCategoryProducts(categoryId),
+  ]);
 
   return (
     <div className="w-[90%] mx-auto py-8 min-h-screen">
-
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-xs text-muted-foreground mb-5">
-        <Link href="/" className="hover:text-black transition-colors">Home</Link>
+        <Link href="/" className="hover:text-black transition-colors">
+          Home
+        </Link>
         <span>/</span>
-        <Link href="/categories" className="hover:text-black transition-colors">Categories</Link>
+        <Link href="/categories" className="hover:text-black transition-colors">
+          Categories
+        </Link>
         <span>/</span>
         <span className="text-black">{category.name}</span>
       </div>
@@ -46,7 +52,9 @@ export default async function CategoryPage(props: CategoryPageProps) {
         />
         <div className="absolute inset-0 bg-black/50 flex items-center px-6">
           <div>
-            <h1 className="text-2xl font-semibold text-white">{category.name}</h1>
+            <h1 className="text-2xl font-semibold text-white">
+              {category.name}
+            </h1>
             <p className="text-white/75 text-sm mt-1">
               {products.length} products available
             </p>
@@ -57,8 +65,7 @@ export default async function CategoryPage(props: CategoryPageProps) {
       {/* Products */}
       <h2 className="text-lg font-semibold mb-5">Products</h2>
 
-      {
-      products.length === 0 ? (
+      {products.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-lg font-semibold mb-2">No products available</p>
           <p className="text-muted-foreground text-sm">
@@ -66,15 +73,12 @@ export default async function CategoryPage(props: CategoryPageProps) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {
-          products.map((product) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {products.map((product) => (
             <ProductCard key={product._id} product={product} />
-          ))
-          }
+          ))}
         </div>
       )}
-
     </div>
   );
 }

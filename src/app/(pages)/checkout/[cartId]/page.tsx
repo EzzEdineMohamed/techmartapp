@@ -21,7 +21,8 @@ export default async function checkout( props : CheckOutDetailsProps ) {
     } as any,
   });
 
-  const userToken = token?.sub as string;
+const userToken = token?.token as string; // ← token مش sub
+
 
   async function getLoggedUserAddresees() : Promise<AddressResponse> {
     const response = await fetch(
