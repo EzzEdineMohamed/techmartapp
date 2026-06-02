@@ -8,23 +8,24 @@ import { CartResponse } from "@/interfaces/CartResponse";
 import CartItemComponent from "./CartItemComponent";
 import { formatPrice } from "@/lib/utils";
 
-type CartProps = { 
+type CartProps = {
   cartResponse: CartResponse;
-token : string;
-}
+  token: string;
+};
 
-
-export function CartWrapper({ cartResponse , token }: CartProps) {
+export function CartWrapper({ cartResponse, token }: CartProps) {
   const [InnerCartResponse, setInnerCartResponse] = useState(cartResponse);
 
   const [Clearing, setIsClearing] = useState(false);
- 
+
   const [Deleting, setisDeleting] = useState(false);
 
-  { /* Clearing Cart Function */}
+  {
+    /* Clearing Cart Function */
+  }
   async function ClearCart() {
     setIsClearing(true);
-    const response : CartResponse = await fetch(
+    const response: CartResponse = await fetch(
       "https://ecommerce.routemisr.com/api/v2/cart",
       {
         headers: {
@@ -39,7 +40,9 @@ export function CartWrapper({ cartResponse , token }: CartProps) {
     console.log(response);
   }
 
-  {/* Removing Specific Item From Cart Function */}
+  {
+    /* Removing Specific Item From Cart Function */
+  }
   async function removeSpecificCartItem(itemId: string) {
     setisDeleting(true);
     const response: CartResponse = await fetch(
@@ -56,20 +59,22 @@ export function CartWrapper({ cartResponse , token }: CartProps) {
     console.log(response);
   }
 
-  {/* Update Cart Item Count Function*/}
-  async function UpdateCartItemCount(itemId: string , count : number) {
+  {
+    /* Update Cart Item Count Function*/
+  }
+  async function UpdateCartItemCount(itemId: string, count: number) {
     setisDeleting(true);
     const response: CartResponse = await fetch(
       "https://ecommerce.routemisr.com/api/v2/cart/" + itemId,
       {
         headers: {
           token: token,
-          "content-type" : "application/json"
+          "content-type": "application/json",
         },
         method: "PUT",
-        body : JSON.stringify({
-          count
-        })
+        body: JSON.stringify({
+          count,
+        }),
       },
     ).then((res) => res.json());
     setisDeleting(false);
@@ -77,8 +82,9 @@ export function CartWrapper({ cartResponse , token }: CartProps) {
     console.log(response);
   }
 
-
-  {/* if we have not products show expmty cart state component */}
+  {
+    /* if we have not products show empty cart state component */
+  }
   if (!InnerCartResponse.data || InnerCartResponse.data.products.length === 0) {
     return (
       <>
@@ -113,7 +119,11 @@ export function CartWrapper({ cartResponse , token }: CartProps) {
         <div className="flex flex-col gap-4">
           {InnerCartResponse.data.products.map((item) => (
             <div key={item._id}>
-                <CartItemComponent item={item} removeSpecificCartItem={removeSpecificCartItem} UpdateCartItemCount={UpdateCartItemCount} />
+              <CartItemComponent
+                item={item}
+                removeSpecificCartItem={removeSpecificCartItem}
+                UpdateCartItemCount={UpdateCartItemCount}
+              />
             </div>
           ))}
 
@@ -152,7 +162,9 @@ export function CartWrapper({ cartResponse , token }: CartProps) {
             </div>
           </div>
           <Button variant={"default"} className="w-full mt-4">
-            <Link href={"/checkout/" + cartResponse.cartId} >Proceed to checkout</Link>
+            <Link href={"/checkout/" + cartResponse.cartId}>
+              Proceed to checkout
+            </Link>
           </Button>
           <Link
             href="/products"

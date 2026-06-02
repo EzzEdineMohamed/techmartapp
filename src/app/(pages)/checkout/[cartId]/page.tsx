@@ -44,7 +44,7 @@ const userToken = token?.token as string; // ← token مش sub
   console.log(response);
 
   return (
-    <div className='w-[90%] mx-auto min-h-screen'>
+    <div className='w-[90%] mx-auto min-h-dvh'>
       <CheckoutWrapper response={response} cartId={cartId} userToken={userToken}/>
     </div>
   )

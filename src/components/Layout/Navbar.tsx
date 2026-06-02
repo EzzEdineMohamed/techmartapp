@@ -119,12 +119,10 @@ export default function Navbar() {
               </SheetHeader>
 
               {session.status == "unauthenticated" && (
-                <Link href={"/auth/login"}>
-                  {" "}
+                <Link href={"/auth/login"} onClick={() => setOpen(false)}>
                   <span className="text-blue-500 text-lg mb-5">
-                    {" "}
-                    Sign in{" "}
-                  </span>{" "}
+                    Sign in
+                  </span>
                 </Link>
               )}
 
@@ -139,7 +137,7 @@ export default function Navbar() {
                   </span>
 
                   <button onClick={() => signOut()}>
-                    <span className="text-red-500 text-lg cursor-pointer">
+                    <span className="text-red-500 text-lg cursor-pointer"> 
                       Logout
                     </span>
                   </button>
@@ -188,6 +186,10 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                   >
                     MyCart
+                  </Link>
+
+                  <Link onClick={() => setOpen(false)} href="/user" className="text-lg flex items-center ps-1 font-medium me-auto rounded hover:bg-black hover:text-white hover:translate-x-1.5 h-10 duration-200 w-full ">
+                    My Account
                   </Link>
                 </>
               )}

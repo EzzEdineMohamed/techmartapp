@@ -61,7 +61,7 @@ const handler = NextAuth({
       if (user) {
         token.role = user.role;
         token.token = user.token;
-        token.userId = user.id; // ← next-auth بيحط الـ id هنا تلقائي
+        token.userId = user.id; 
       }
       return token;
     },

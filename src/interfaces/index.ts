@@ -4,4 +4,3 @@ export * from "./Review"
 export * from "./SubCategory"
 export * from "./User"
 export * from "./Product"
-
